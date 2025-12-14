@@ -110,3 +110,99 @@ export const getAllOrders = async (_req: any, res: any) => {
     res.status(500).json({ message: "Failed to fetch orders" });
   }
 };
+
+/**
+ * ============================
+ * CANCEL ORDER (USER)
+ * ============================
+ */
+export const cancelOrder = async (req: any, res: any) => {
+  const orderId = Number(req.params.id);
+  const userId = req.user.id;
+
+  const pool = await poolPromise;
+  const transaction = new sql.Transaction(pool);
+
+  try {
+    await transaction.begin();
+
+    // 🔹 Check order belongs to user & is PLACED
+    const orderCheck = await transaction.request()
+      .input("orderId", sql.Int, orderId)
+      .input("userId", sql.Int, userId)
+      .query(`
+        SELECT * FROM orders
+        WHERE id = @orderId AND user_id = @userId AND status = 'PLACED'
+      `);
+
+    if (orderCheck.recordset.length === 0) {
+      await transaction.rollback();
+      return res.status(403).json({ message: "Order cannot be cancelled" });
+    }
+
+    // 🔹 Fetch order items
+    const items = await transaction.request()
+      .input("orderId", sql.Int, orderId)
+      .query(`
+        SELECT sweet_id, quantity
+        FROM order_items
+        WHERE order_id = @orderId
+      `);
+
+    // 🔹 Restore sweet stock
+    for (const item of items.recordset) {
+      await transaction.request()
+        .input("qty", sql.Int, item.quantity)
+        .input("sid", sql.Int, item.sweet_id)
+        .query(`
+          UPDATE sweets
+          SET quantity = quantity + @qty
+          WHERE id = @sid
+        `);
+    }
+
+    // 🔹 Delete order items
+    await transaction.request()
+      .input("orderId", sql.Int, orderId)
+      .query(`DELETE FROM order_items WHERE order_id = @orderId`);
+
+    // 🔹 Delete order
+    await transaction.request()
+      .input("orderId", sql.Int, orderId)
+      .query(`DELETE FROM orders WHERE id = @orderId`);
+
+    await transaction.commit();
+
+    res.json({ message: "Order cancelled successfully" });
+
+  } catch (err) {
+    await transaction.rollback();
+    console.error(err);
+    res.status(500).json({ message: "Cancel failed" });
+  }
+};
+
+export const getMyOrders = async (req: any, res: any) => {
+  try {
+    const userId = req.user.id;
+    const pool = await poolPromise;
+
+    const result = await pool.request()
+      .input("uid", sql.Int, userId)
+      .query(`
+        SELECT 
+          id AS order_id,
+          total_amount,
+          status,
+          created_at
+        FROM orders
+        WHERE user_id = @uid
+        ORDER BY created_at DESC
+      `);
+
+    res.json(result.recordset);
+  } catch (err) {
+    console.error("Get my orders error:", err);
+    res.status(500).json({ message: "Failed to fetch orders" });
+  }
+};

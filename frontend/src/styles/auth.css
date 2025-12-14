@@ -1,56 +1,88 @@
+/* Background */
 .auth-container {
   height: 100vh;
-  background: linear-gradient(135deg, #667eea, #764ba2);
   display: flex;
   justify-content: center;
   align-items: center;
+  background: repeating-linear-gradient(
+    45deg,
+    #fff7ed,
+    #fff7ed 10px,
+    #ffedd5 10px,
+    #ffedd5 20px
+  );
 }
 
+/* Card */
 .auth-box {
-  background: #fff;
-  width: 380px;
+  width: 360px;
+  background: white;
   padding: 30px;
-  border-radius: 10px;
-  box-shadow: 0 15px 30px rgba(0,0,0,0.2);
-}
-
-.auth-box h2 {
+  border-radius: 12px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
   text-align: center;
+}
+
+/* Logo */
+.auth-logo {
+  font-size: 42px;
+  margin-bottom: 10px;
+}
+
+/* Title */
+.auth-box h2 {
+  margin-bottom: 5px;
+  color: #111827;
+}
+
+/* Subtitle */
+.auth-subtitle {
+  font-size: 14px;
+  color: #6b7280;
   margin-bottom: 20px;
-  color: #333;
 }
 
-.auth-box input,
-.auth-box select {
+/* Inputs */
+.auth-box input {
   width: 100%;
-  padding: 10px;
+  padding: 12px;
   margin-bottom: 14px;
-  border-radius: 6px;
-  border: 1px solid #ccc;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  font-size: 14px;
 }
 
+.auth-box input:focus {
+  outline: none;
+  border-color: #f97316;
+}
+
+/* Button */
 .auth-box button {
   width: 100%;
-  padding: 10px;
-  background: #667eea;
+  padding: 12px;
+  background: linear-gradient(135deg, #f97316, #fb923c);
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
+  font-weight: 600;
   cursor: pointer;
-  font-weight: bold;
+  margin-top: 5px;
 }
 
 .auth-box button:hover {
-  background: #5563d8;
+  opacity: 0.95;
 }
 
-.auth-box p {
+/* Footer */
+.auth-footer {
   margin-top: 15px;
-  text-align: center;
+  font-size: 14px;
   cursor: pointer;
+  color: #374151;
 }
 
-.auth-box span {
-  color: #667eea;
-  font-weight: bold;
+.auth-footer span {
+  color: #f97316;
+  font-weight: 600;
 }
